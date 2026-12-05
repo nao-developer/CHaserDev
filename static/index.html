@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CHaser Dev</title>
+    <link rel="stylesheet" href="/static/css/style.css?v={{STATIC_VERSION}}">
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>CHaser Dev</h1>
+      <nav aria-label="画面">
+        <button class="tab is-active" type="button" data-view="tester">動作確認</button>
+        <button class="tab" type="button" data-view="editor">マップ作成</button>
+      </nav>
+    </header>
+
+    <div id="frontend-error" class="frontend-error" role="alert" hidden></div>
+
+    <main id="tester-view" class="workspace" data-mode="development">
+      <section class="board-section" aria-label="盤面">
+        <div class="board-toolbar">
+          <div class="mode-switch" role="group" aria-label="実行モード">
+            <button id="development-mode-button" class="is-active" type="button" aria-pressed="true">開発モード</button>
+            <button id="battle-mode-button" type="button" aria-pressed="false">対戦モード</button>
+          </div>
+          <div class="execution-controls" role="group" aria-label="操作">
+            <button id="step-button" type="button" disabled>ステップ実行</button>
+            <button id="run-button" type="button" disabled>ゲーム開始</button>
+            <button id="pause-button" type="button" disabled>一時停止</button>
+            <button id="resume-button" type="button" disabled>ゲーム再開</button>
+            <button id="stop-button" type="button">ゲーム終了</button>
+          </div>
+          <strong id="battle-result" class="battle-result battle-only" aria-live="assertive"></strong>
+        </div>
+        <div class="board-viewport">
+          <div id="board" class="board" aria-live="polite"></div>
+          <div class="legend" aria-label="凡例">
+            <span><b class="floor"></b>床</span>
+            <span class="development-only"><b class="player"></b>キャラクター</span>
+            <span class="battle-only"><b class="player-cool"></b>COOL</span>
+            <span class="battle-only"><b class="player-hot"></b>HOT</span>
+            <span><b class="block"></b>ブロック</span>
+            <span><b class="item"></b>アイテム</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="実行状態">
+        <dl class="stats turn-summary">
+          <div><dt>ターン数</dt><dd aria-label="経過ターン／残りターン"><span id="completed-turns">0</span> / <span id="remaining-turns">100</span></dd></div>
+        </dl>
+        <section class="player-summary player-summary-cool" aria-label="COOLの状態">
+          <div class="player-summary-header">
+            <h2>COOL</h2>
+            <label class="file-button development-only">
+              プログラム読込
+              <input id="python-file" type="file" accept=".py">
+            </label>
+            <label class="file-button battle-only">
+              プログラム読込
+              <input id="cool-python-file" type="file" accept=".py">
+            </label>
+          </div>
+          <dl class="stats compact-stats">
+            <div><dt>プログラム</dt><dd id="cool-program-name">-</dd></div>
+            <div><dt>アイテム数</dt><dd aria-label="取得アイテム数／得点"><span id="cool-items">0</span> / <span id="cool-score">0</span></dd></div>
+            <div><dt>マップ位置</dt><dd id="cool-position">-</dd></div>
+          </dl>
+        </section>
+        <section class="player-summary player-summary-hot battle-only" aria-label="HOTの状態">
+          <div class="player-summary-header">
+            <h2>HOT</h2>
+            <label class="file-button">
+              プログラム読込
+              <input id="hot-python-file" type="file" accept=".py">
+            </label>
+          </div>
+          <dl class="stats compact-stats">
+            <div><dt>プログラム</dt><dd id="hot-program-name">-</dd></div>
+            <div><dt>アイテム数</dt><dd aria-label="取得アイテム数／得点"><span id="hot-items">0</span> / <span id="hot-score">0</span></dd></div>
+            <div><dt>マップ位置</dt><dd id="hot-position">-</dd></div>
+          </dl>
+        </section>
+        <p id="message" class="message"></p>
+      </aside>
+
+      <section class="logs" aria-label="ログ">
+        <div class="log-toolbar">
+          <div class="log-tabs" role="tablist">
+            <button class="log-tab" type="button" data-log="stdout">標準出力</button>
+            <button class="log-tab" type="button" data-log="stderr">エラー</button>
+            <button class="log-tab is-active" type="button" data-log="history">行動履歴</button>
+          </div>
+          <button id="download-log-button" type="button">ログ保存</button>
+        </div>
+        <pre id="log-output" class="log-output"></pre>
+      </section>
+    </main>
+
+    <main id="editor-view" class="workspace is-hidden">
+      <section class="board-section" aria-label="マップ編集盤面">
+        <div class="board-viewport">
+          <div id="editor-board" class="board editor-board" aria-live="polite"></div>
+          <div class="legend" aria-label="凡例">
+            <span><b class="floor"></b>床</span>
+            <span><b class="player"></b>COOL開始位置</span>
+            <span><b class="player-hot"></b>HOT開始位置（自動）</span>
+            <span><b class="block"></b>ブロック</span>
+            <span><b class="item"></b>アイテム</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="マップ編集">
+        <button id="new-map-button" type="button">新規作成</button>
+        <div class="palette" aria-label="パレット">
+          <button class="palette-button is-active" type="button" data-value="0">床</button>
+          <button class="palette-button" type="button" data-value="1">キャラ</button>
+          <button class="palette-button" type="button" data-value="2">ブロック</button>
+          <button class="palette-button" type="button" data-value="3">アイテム</button>
+        </div>
+        <form id="random-map-form" class="random-map-controls">
+          <label for="random-map-items">アイテム数</label>
+          <input id="random-map-items" name="item_count" type="number" min="7" max="251" step="2" value="33" required>
+          <label for="random-map-blocks">ブロック数</label>
+          <input id="random-map-blocks" name="block_count" type="number" min="2" max="246" step="2" value="30" required>
+          <button id="generate-map-button" type="submit">ランダムマップ生成</button>
+        </form>
+        <div class="editor-actions" aria-label="マップ操作">
+          <label class="file-button">
+            マップデータ読み込み
+            <input id="editor-map-file" type="file" accept=".json,application/json">
+          </label>
+          <button id="download-map-button" type="button">マップデータ書き出し</button>
+          <button id="apply-map-button" type="button">画面マップへ反映</button>
+        </div>
+        <p id="map-applied-message" class="map-applied-message" role="status" aria-live="polite"></p>
+      </aside>
+    </main>
+
+    <script>
+      (function () {
+        var banner = document.querySelector("#frontend-error");
+
+        function errorDetail(value) {
+          if (value && value.message) return value.message;
+          return String(value || "不明なエラー");
+        }
+
+        function show(detail) {
+          banner.textContent = "画面処理エラー: " + detail + " ブラウザを再読み込みしてください。";
+          banner.hidden = false;
+        }
+
+        function clear() {
+          banner.textContent = "";
+          banner.hidden = true;
+        }
+
+        window.chaserFrontendDiagnostics = { show: show, clear: clear };
+        window.addEventListener("error", function (event) {
+          show(errorDetail(event.error || event.message));
+        });
+        window.addEventListener("unhandledrejection", function (event) {
+          show(errorDetail(event.reason));
+        });
+        window.setTimeout(function () {
+          if (
+            document.documentElement.getAttribute("data-app-ready") !== "true" &&
+            banner.hidden
+          ) {
+            show("画面の初期化が完了しませんでした。");
+          }
+        }, 2000);
+      })();
+    </script>
+    <script src="/static/js/app.js?v={{STATIC_VERSION}}"></script>
+  </body>
+</html>
