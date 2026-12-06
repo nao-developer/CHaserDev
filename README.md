@@ -12,12 +12,10 @@ CHaser向けに作成したPythonプログラムを、自分の端末で実行�
 - Webブラウザ
 - 初回の依存ライブラリ導入時にインターネット接続
 
-Node.js、レンタルサーバー、GitHub Pagesは不要です。
-
 ## ZIPの取得と展開
 
-1. GitHubの公開リポジトリを開き、「Code」から「Download ZIP」を選びます。Releasesに配布用の `CHaserDev-public.zip` がある場合は、そちらも利用できます。
-2. ダウンロードしたZIPを、書き込み可能なフォルダーにすべて展開します。
+1. GitHubの公開リポジトリを開き、「Code」から「Download ZIP」を選びます。
+2. ダウンロードしたZIPを、フォルダーにすべて展開します。
 3. 展開したフォルダーのうち、`app.py` と `requirements.txt` がある場所をターミナルで開き、以下のOS別コマンドを実行します。
 
 ## Windowsで起動
